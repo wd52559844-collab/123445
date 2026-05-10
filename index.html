@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>实时助力码大厅 · 共享版</title>
+    <style>
+        :root {
+            --primary: #FF3366;
+            --primary-bg: #FFF0F4;
+            --green: #34C759;
+            --green-bg: #EDFAF1;
+            --green-border: #B4E4C2;
+            --red: #FF3B30;
+            --gray-50: #FAFAFA;
+            --gray-100: #F5F5F7;
+            --gray-200: #E8E8ED;
+            --gray-400: #AEAFB6;
+            --gray-500: #8E8E93;
+            --gray-600: #636366;
+            --gray-700: #3A3A3C;
+            --gray-800: #2C2C2E;
+            --r-xs: 8px;
+            --r-sm: 12px;
+            --r-lg: 22px;
+            --r-xl: 28px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif; background: #F7F7F7; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 12px 12px 30px; -webkit-font-smoothing: antialiased; }
+        .wrap { width: 100%; max-width: 440px; }
+        .card { background: #fff; border-radius: var(--r-xl); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+        .input-card { border-radius: var(--r-lg); padding: 18px 16px; }
+        .input-title { font-size: 14px; font-weight: 600; color: var(--gray-800); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+        .input-title svg { width: 18px; height: 18px; color: var(--primary); }
+        .input-wrapper { display: flex; gap: 8px; margin-bottom: 12px; }
+        .input-field { flex: 1; background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 40px; padding: 14px 18px; font-size: 17px; font-family: 'SF Mono', 'Menlo', monospace; font-weight: 600; color: var(--gray-800); outline: none; transition: border 0.15s; }
+        .input-field:focus { border-color: var(--primary); background: #fff; }
+        .input-field::placeholder { font-weight: 400; color: var(--gray-400); font-size: 15px; }
+        .paste-btn { background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 40px; padding: 0 20px; font-size: 15px; font-weight: 600; color: var(--primary); cursor: pointer; transition: all 0.1s; white-space: nowrap; }
+        .paste-btn:active { background: var(--gray-200); }
+        .action-btns { display: flex; gap: 10px; }
+        .btn-primary { flex: 1; background: var(--primary); border: none; border-radius: 40px; padding: 14px 0; color: #fff; font-weight: 700; font-size: 17px; box-shadow: 0 5px 0 #a61c14, 0 6px 12px rgba(224,46,36,0.2); cursor: pointer; transition: all 0.08s; text-align: center; }
+        .btn-primary:active { transform: translateY(4px); box-shadow: 0 1px 0 #a61c14, 0 4px 10px rgba(224,46,36,0.15); }
+        .btn-primary:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: var(--gray-100); border: 1px solid var(--gray-200); border-radius: 40px; padding: 14px 20px; font-weight: 600; color: var(--gray-700); font-size: 15px; cursor: pointer; transition: 0.1s; white-space: nowrap; }
+        .btn-secondary:active { background: var(--gray-200); }
+        .stats-card { padding: 16px 16px 12px; border-bottom: 1px solid var(--gray-200); }
+        .stats-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+        .stat-item { display: flex; align-items: baseline; gap: 6px; }
+        .stat-label { font-size: 13px; color: var(--gray-500); }
+        .stat-value { font-size: 20px; font-weight: 700; color: var(--gray-800); }
+        .guide-card { padding: 16px 16px 12px; border-bottom: 1px solid var(--gray-200); }
+        .guide-title { font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .guide-steps { display: flex; flex-direction: column; gap: 10px; }
+        .guide-step { display: flex; align-items: flex-start; gap: 10px; }
+        .step-num { width: 20px; height: 20px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .step-text { font-size: 13px; color: var(--gray-700); line-height: 1.4; }
+        .list-card { border-radius: var(--r-lg); }
+        .list-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 12px; border-bottom: 1px solid var(--gray-200); flex-wrap: wrap; gap: 8px; }
+        .list-title { font-size: 15px; font-weight: 600; color: var(--gray-800); display: flex; align-items: center; gap: 5px; }
+        .list-actions { display: flex; gap: 5px; }
+        .btn { display: inline-flex; align-items: center; gap: 3px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; text-decoration: none; transition: all 0.15s; white-space: nowrap; }
+        .btn:active { transform: scale(0.96); }
+        .btn-gray { background: var(--gray-100); color: var(--gray-600); }
+        .list-body { padding: 12px 16px 16px; }
+        .group-label { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 6px 0 8px; color: var(--gray-500); }
+        .group-label.green { color: var(--green); }
+        .group-label.red { color: var(--red); }
+        .code-list { list-style: none; }
+        .code-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px; border-radius: var(--r-xs); margin-bottom: 6px; gap: 10px; }
+        .code-item.unused { background: var(--green-bg); border: 1px solid var(--green-border); }
+        .code-item.used { background: var(--gray-50); border: 1px solid var(--gray-200); opacity: 0.7; }
+        .code-item-info { flex: 1; }
+        .code-item-num { font-size: 16px; font-weight: 700; color: var(--gray-800); letter-spacing: 2px; }
+        .code-item-time { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+        .code-item-actions { display: flex; gap: 6px; align-items: center; }
+        .btn-jump { background: var(--green); color: #fff !important; padding: 7px 12px; border-radius: 30px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-used { background: var(--primary); color: #fff; border: none; padding: 7px 12px; border-radius: 30px; font-size: 12px; font-weight: 500; cursor: pointer; }
+        .used-tag { display: flex; align-items: center; gap: 3px; color: var(--red); font-size: 12px; font-weight: 600; }
+        .empty { text-align: center; padding: 40px 20px; color: var(--gray-400); }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 24px; border-radius: 25px; font-size: 14px; opacity: 0; transition: opacity 0.3s; z-index: 9999; pointer-events: none; }
+        .toast.show { opacity: 1; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #000; } .card { background: #1C1C1E; } .input-title { color: #E5E5EA; } .input-field { background: #2C2C2E; border-color: #3A3A3C; color: #E5E5EA; } .stat-value { color: #E5E5EA; } .step-text { color: #D1D1D6; } .list-title { color: #E5E5EA; } .code-item.unused { background: #1A2E1E; border-color: #2E3A28; } .code-item.used { background: #2C2C2E; border-color: #3A3A3C; } .code-item-num { color: #E5E5EA; } .group-label { color: #8E8E93; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card input-card">
+        <div class="input-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            手动输入助力码
+        </div>
+        <div class="input-wrapper">
+            <input type="text" id="codeInput" class="input-field" placeholder="输入或粘贴助力码" value="">
+            <button class="paste-btn" id="pasteBtn">粘贴</button>
+        </div>
+        <div class="action-btns">
+            <button class="btn-primary" id="confirmBtn">立即提交</button>
+            <button class="btn-secondary" id="clearInputBtn">清空</button>
+        </div>
+    </div>
+    <div class="card stats-card">
+        <div class="stats-grid">
+            <div class="stat-item"><span class="stat-label">总助力码</span><span class="stat-value" id="totalCount">0</span></div>
+            <div class="stat-item"><span class="stat-label">可用</span><span class="stat-value" id="unusedTotalCount" style="color: var(--green);">0</span></div>
+            <div class="stat-item"><span class="stat-label">已用</span><span class="stat-value" id="usedTotalCount" style="color: var(--red);">0</span></div>
+            <div class="stat-item"><span class="stat-label">今日提交</span><span class="stat-value" id="todaySubmitCount">0</span></div>
+        </div>
+    </div>
+    <div class="card guide-card">
+        <div class="guide-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            使用说明
+        </div>
+        <div class="guide-steps">
+            <div class="guide-step"><span class="step-num">1</span><span class="step-text">输入9位邀请码提交，等待他人使用</span></div>
+            <div class="guide-step"><span class="step-num">2</span><span class="step-text">在列表中点击"跳转"按钮，自动复制并打开拼多多</span></div>
+            <div class="guide-step"><span class="step-num">3</span><span class="step-text">在拼多多搜索框粘贴邀请码，完成互助</span></div>
+            <div class="guide-step"><span class="step-num">4</span><span class="step-text">每个账号每天是新一轮，可多账号提高成功率</span></div>
+        </div>
+    </div>
+    <div class="card list-card">
+        <div class="list-head">
+            <div class="list-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                实时助力码大厅
+            </div>
+            <div class="list-actions">
+                <button class="btn btn-gray" id="refreshBtn">刷新</button>
+            </div>
+        </div>
+        <div class="list-body"><div id="numberList"></div></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+(function(){
+    // Firebase 配置
+    var firebaseConfig = {
+        apiKey: "AIzaSyAsP6paeq2SlmeJWFfiJD-8V7DaAHpOlsY",
+        authDomain: "pdd-bag.firebaseapp.com",
+        databaseURL: "https://pdd-bag-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "pdd-bag",
+        storageBucket: "pdd-bag.firebasestorage.app",
+        messagingSenderId: "92311028093",
+        appId: "1:92311028093:web:c78e3edd4a1be437838c14"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth();
+    var database = firebase.database();
+
+    // ========== 修复核心：用 onAuthStateChanged 来判断登录状态 ==========
+    // 这个比 signInAnonymously().then() 更可靠，它会在任何用户状态变化时触发
+    var isReady = false;
+    var currentUser = null;
+
+    // 监听认证状态变化 - 这是最可靠的登录状态指示器
+    auth.onAuthStateChanged(function(user) {
+        currentUser = user;
+        isReady = true;
+        console.log('Firebase 就绪，当前用户:', user ? user.uid : 'null');
+        // 更新按钮状态
+        document.getElementById('confirmBtn').disabled = false;
+    });
+
+    // ========== UI 函数 ==========
+    function showToast(msg) {
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    }
+
+    // ========== 每日限制 ==========
+    var DAILY_LIMIT = 30;
+    var STORAGE_KEY_DAILY = 'pdd_daily_submit';
+
+    function getTodayStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+    }
+
+    function getDailySubmitCount() {
+        var today = getTodayStr();
+        try {
+            var data = JSON.parse(localStorage.getItem(STORAGE_KEY_DAILY) || '{}');
+            if (data.date !== today) return 0;
+            return data.count || 0;
+        } catch(e) { return 0; }
+    }
+
+    function incrementDailySubmitCount() {
+        var today = getTodayStr();
+        var current = getDailySubmitCount();
+        localStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify({ date: today, count: current + 1 }));
+    }
+
+    // ========== 清理旧数据 ==========
+    var codesRef = database.ref('assist_codes');
+
+    function cleanOldRecords() {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var todayStart = today.getTime();
+        return codesRef.once('value').then(function(snapshot) {
+            var data = snapshot.val();
+            if (!data) return;
+            var updates = {};
+            var hasOld = false;
+            Object.entries(data).forEach(function(entry) {
+                if (entry[1].timestamp && entry[1].timestamp < todayStart) {
+                    updates['assist_codes/' + entry[0]] = null;
+                    hasOld = true;
+                }
+            });
+            if (hasOld) return database.ref().update(updates);
+        });
+    }
+
+    cleanOldRecords().then(function() {
+        codesRef.on('value', function(snapshot) {
+            var data = snapshot.val();
+            var records = [];
+            if (data) {
+                Object.entries(data).forEach(function(entry) {
+                    records.push({ id: entry[0], ...entry[1] });
+                });
+            }
+            renderAll(records);
+        });
+    });
+
+    // ========== 提交功能（修复版） ==========
+    function addRecord(code) {
+        // 直接通过 isReady 和 currentUser 判断，不再等待 promise
+        if (!isReady) {
+            showToast('网络初始化中，请稍等...');
+            return;
+        }
+
+        // 如果还没登录，手动触发一次匿名登录
+        if (!currentUser) {
+            showToast('正在连接服务器...');
+            auth.signInAnonymously().then(function(user) {
+                // 登录成功后自动提交
+                doSubmit(code, user);
+            }).catch(function(err) {
+                console.error('登录失败:', err);
+                showToast('连接失败，请检查网络后重试');
+            });
+            return;
+        }
+
+        // 已登录，直接提交
+        doSubmit(code, currentUser);
+    }
+
+    function doSubmit(code, user) {
+        var todayUsed = getDailySubmitCount();
+        if (todayUsed >= DAILY_LIMIT) {
+            showToast('今日提交已达上限（' + DAILY_LIMIT + '个），明天再来吧');
+            return;
+        }
+
+        codesRef.once('value').then(function(snapshot) {
+            var data = snapshot.val();
+            var exists = false;
+            if (data) {
+                Object.values(data).forEach(function(r) {
+                    if (r.number === code) exists = true;
+                });
+            }
+
+            if (!exists) {
+                var newRef = codesRef.push();
+                newRef.set({
+                    number: code,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP,
+                    used: false,
+                    jumpCount: 0,
+                    creatorId: user.uid
+                }).then(function() {
+                    incrementDailySubmitCount();
+                    document.getElementById('codeInput').value = code;
+                    showToast('提交成功！');
+                }).catch(function(err) {
+                    console.error('提交失败:', err);
+                    showToast('提交失败，请重试');
+                });
+            } else {
+                showToast('这个助力码已经在大厅里了！');
+            }
+        });
+    }
+
+    // ========== 跳转 ==========
+    function handleJump(code, id) {
+        var codeRef = database.ref('assist_codes/' + id);
+        codeRef.once('value').then(function(snapshot) {
+            var rec = snapshot.val();
+            if (rec) {
+                codeRef.update({ jumpCount: (rec.jumpCount || 0) + 1, used: true });
+            }
+        });
+        window.location.href = 'pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=' + code;
+    }
+
+    function markUsed(id) {
+        database.ref('assist_codes/' + id).update({ used: true });
+        showToast('已标记为使用');
+    }
+
+    // ========== 时间格式化 ==========
+    function formatRelativeTime(timestamp) {
+        if (!timestamp) return '刚刚';
+        var diff = Date.now() - timestamp;
+        var seconds = Math.floor(diff / 1000);
+        var minutes = Math.floor(seconds / 60);
+        var hours = Math.floor(minutes / 60);
+        var days = Math.floor(hours / 24);
+        if (seconds < 60) return '刚刚';
+        if (minutes < 60) return minutes + '分钟前';
+        if (hours < 24) return hours + '小时前';
+        if (days === 1) return '昨天';
+        if (days < 7) return days + '天前';
+        var date = new Date(timestamp);
+        return (date.getMonth()+1) + '/' + date.getDate();
+    }
+
+    // ========== 渲染 ==========
+    function renderAll(records) {
+        records.sort(function(a, b) { return (b.timestamp || 0) - (a.timestamp || 0); });
+        var total = records.length;
+        var unused = records.filter(function(r) { return !r.used; }).length;
+        var used = records.filter(function(r) { return r.used; }).length;
+        var todayStart = new Date(); todayStart.setHours(0,0,0,0);
+        var todaySubmit = records.filter(function(r) { return (r.timestamp || 0) >= todayStart.getTime(); }).length;
+
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('unusedTotalCount').textContent = unused;
+        document.getElementById('usedTotalCount').textContent = used;
+        document.getElementById('todaySubmitCount').textContent = todaySubmit;
+
+        if (records.length === 0) {
+            document.getElementById('numberList').innerHTML = '<div class="empty"><p>暂无助力码<br><span style="color:#AEAFB6">输入助力码并提交，大家就能看到了</span></p></div>';
+            return;
+        }
+
+        var unusedRecords = records.filter(function(r) { return !r.used; });
+        var usedRecords = records.filter(function(r) { return r.used; });
+        var I = {
+            check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+            x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+            arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>'
+        };
+
+        var html = '';
+        if (unusedRecords.length) {
+            html += '<div class="group-label green">' + I.check + ' 可用助力码</div><ul class="code-list">';
+            unusedRecords.forEach(function(item) {
+                html += '<li class="code-item unused">' +
+                    '<div class="code-item-info"><div class="code-item-num">' + item.number + '</div><div class="code-item-time">' + formatRelativeTime(item.timestamp) + '</div></div>' +
+                    '<div class="code-item-actions"><a class="btn-jump" href="#" data-id="' + item.id + '" data-code="' + item.number + '">' + I.arrow + ' 跳转</a><button class="btn-used" data-id="' + item.id + '">已用</button></div>' +
+                    '</li>';
+            });
+            html += '</ul>';
+        }
+        if (usedRecords.length) {
+            html += '<div class="group-label red">' + I.x + ' 已使用</div><ul class="code-list">';
+            usedRecords.forEach(function(item) {
+                html += '<li class="code-item used">' +
+                    '<div class="code-item-info"><div class="code-item-num">' + item.number + '</div><div class="code-item-time">' + formatRelativeTime(item.timestamp) + '</div></div>' +
+                    '<div class="code-item-actions"><div class="used-tag">' + I.x + ' 已使用</div></div>' +
+                    '</li>';
+            });
+            html += '</ul>';
+        }
+        document.getElementById('numberList').innerHTML = html;
+
+        document.querySelectorAll('.btn-jump').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleJump(btn.getAttribute('data-code'), btn.getAttribute('data-id'));
+            });
+        });
+        document.querySelectorAll('.btn-used').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                markUsed(btn.getAttribute('data-id'));
+            });
+        });
+    }
+
+    // ========== 事件 ==========
+    var codeInput = document.getElementById('codeInput');
+    var confirmBtn = document.getElementById('confirmBtn');
+    var clearInputBtn = document.getElementById('clearInputBtn');
+    var pasteBtn = document.getElementById('pasteBtn');
+    var refreshBtn = document.getElementById('refreshBtn');
+
+    // 初始时禁用按钮，等待 Firebase 就绪
+    confirmBtn.disabled = true;
+
+    function handleConfirm() {
+        var raw = codeInput.value.trim();
+        if (!raw) {
+            showToast('请输入助力码');
+            return;
+        }
+        var match = raw.match(/[A-Za-z0-9]{4,}/);
+        if (match) {
+            addRecord(match[0].toUpperCase());
+        } else {
+            showToast('未检测到有效助力码（至少4位字母数字）');
+        }
+    }
+
+    confirmBtn.addEventListener('click', handleConfirm);
+    clearInputBtn.addEventListener('click', function() { codeInput.value = ''; });
+    codeInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') handleConfirm(); });
+
+    pasteBtn.addEventListener('click', function() {
+        var text = navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject();
+        text.then(function(t) { codeInput.value = t.trim(); }).catch(function() {
+            showToast('无法读取剪贴板，请手动粘贴');
+        });
+    });
+
+    refreshBtn.addEventListener('click', function() {
+        codesRef.once('value', function(snapshot) {
+            var data = snapshot.val();
+            var records = [];
+            if (data) Object.entries(data).forEach(function(entry) { records.push({ id: entry[0], ...entry[1] }); });
+            renderAll(records);
+        });
+    });
+
+})();
+</script>
+</body>
+</html>
